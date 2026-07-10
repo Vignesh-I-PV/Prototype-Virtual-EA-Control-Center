@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Control Centre — Prototype</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root"></div>
+
+<!-- React + Babel from CDN, no build step — app.jsx is fetched as plain text below
+     and transformed in the browser at load time, same pattern as the full app. -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- Prototype-only sample data + scripted assistant script. Must load before
+     app.jsx so PROTOTYPE_SEED etc. are available when App() first renders. -->
+<script src="context.js"></script>
+
+<script>
+  fetch('app.jsx?v=' + Date.now())
+    .then(function(res){ return res.text(); })
+    .then(function(code){
+      var transformed = Babel.transform(code, { presets: [['react', { runtime: 'classic' }]] }).code;
+      var script = document.createElement('script');
+      script.text = transformed;
+      document.body.appendChild(script);
+      var root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(React.createElement(App));
+    })
+    .catch(function(err){
+      document.getElementById('root').innerHTML =
+        '<div style="font-family:monospace;color:#F4796F;padding:32px;">Failed to load app.jsx: ' + err.message + '</div>';
+    });
+</script>
+</body>
+</html>
